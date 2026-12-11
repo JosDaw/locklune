@@ -164,7 +164,9 @@ function TomorrowCardBody({
   const avgPeriodEstimateEnd = last.startDay + Math.max(1, Math.round(avgPeriodLen)) - 1;
   const periodAlreadyOverdue = last.endDay === null && today > avgPeriodEstimateEnd;
   const ongoingPeriodEnd =
-    last.endDay === null ? Math.max(avgPeriodEstimateEnd, periodAlreadyOverdue ? tomorrow : 0) : null;
+    last.endDay === null
+      ? Math.max(avgPeriodEstimateEnd, periodAlreadyOverdue ? tomorrow : 0)
+      : null;
   const ongoingPeriodTomorrow = ongoingPeriodEnd !== null && tomorrow <= ongoingPeriodEnd;
   const isLastOngoingDay =
     !periodAlreadyOverdue && ongoingPeriodEnd !== null && tomorrow === ongoingPeriodEnd;
