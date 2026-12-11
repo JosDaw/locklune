@@ -13,6 +13,7 @@ const de: Dictionary = {
     privacy: 'Datenschutz',
     tracking: 'Aufzeichnung',
     security: 'Sicherheit',
+    openSource: 'Quelloffen',
     support: 'Hilfe',
     download: 'Herunterladen',
     home: 'Locklune Startseite',
@@ -72,7 +73,7 @@ const de: Dictionary = {
     fertileWindow: 'Fruchtbares Fenster',
     fertileDates: '9.–14. Juli',
     moodTitle: 'Stimmung & Symptome',
-    tags: ['Krämpfe', 'ruhig', 'müde', 'fokussiert'],
+    tags: ['Krämpfe', 'Kopfschmerzen', 'Müdigkeit', 'Blähungen'],
   },
   whySection: {
     eyebrow: 'Warum Locklune',
@@ -133,6 +134,12 @@ const de: Dictionary = {
         body: 'Nach 5 falschen PIN-Versuchen wird alles auf dem Gerät gelöscht, sodass ein verlorenes oder gestohlenes Telefon nichts preisgibt.',
       },
     ],
+  },
+  openSourceSection: {
+    eyebrow: 'Quelloffen',
+    title: 'Überprüfe den Code selbst',
+    body: 'Wenn du technisch versiert bist, kannst du den Quellcode durchsehen und selbst bestätigen, dass Locklune keine Daten sammelt oder weitergibt.',
+    cta: 'Auf GitHub ansehen',
   },
   download: {
     title: 'Dein Zyklus. An dein Gerät gebunden.',

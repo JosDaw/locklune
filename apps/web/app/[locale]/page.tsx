@@ -1,4 +1,5 @@
 import { Backdrop } from '@/components/backdrop';
+import { GithubIcon } from '@/components/icons';
 import { MoonMark } from '@/components/logo';
 import { PhoneMockup } from '@/components/phone';
 import { getDictionary } from '@/i18n/dictionaries';
@@ -21,6 +22,8 @@ import Link from 'next/link';
 
 const featureIcons = [LockIcon, MoonIcon, CloudOffIcon];
 const securityIcons = [ShieldIcon, LockIcon, WifiOffIcon, ServerIcon, EyeOffIcon, TrashIcon];
+/** Illustrative one-week mood trend (% of track height), oldest to today. */
+const MOOD_WEEK = [35, 60, 45, 80, 55, 70, 90];
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -123,15 +126,20 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </TrackCard>
           <TrackCard icon={<MoonIcon className="h-5 w-5" />} title={dict.trackingSection.moodTitle}>
             <div className="space-y-3">
-              <div className="flex gap-2">
-                {[35, 60, 45, 80, 55, 70, 90].map((heightPercent, index) => (
-                  <div key={index} className="flex flex-1 items-end">
-                    <div
-                      className="w-full rounded-full bg-gradient-to-t from-lock/30 to-highlight"
-                      style={{ height: `${heightPercent}%`, minHeight: 8 }}
-                    />
-                  </div>
-                ))}
+              <div className="grid grid-cols-7 gap-1.5 rounded-xl border border-line bg-night2 p-3">
+                {MOOD_WEEK.map((heightPercent, index) => {
+                  const isToday = index === MOOD_WEEK.length - 1;
+                  return (
+                    <div key={index} className="flex h-14 items-end justify-center">
+                      <div
+                        className={`w-full max-w-[18px] rounded-t-[4px] ${
+                          isToday ? 'bg-highlight' : 'bg-lock/55'
+                        }`}
+                        style={{ height: `${heightPercent}%`, minHeight: 6 }}
+                      />
+                    </div>
+                  );
+                })}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {dict.trackingSection.tags.map((tag) => (
@@ -216,6 +224,23 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             })}
           </ul>
         </div>
+      </Section>
+
+      {/* ---------- Open source ---------- */}
+      <Section
+        id="open-source"
+        eyebrow={dict.openSourceSection.eyebrow}
+        title={dict.openSourceSection.title}
+      >
+        <p className="-mt-6 max-w-xl text-fg-soft">{dict.openSourceSection.body}</p>
+        <a
+          href={site.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 inline-flex items-center gap-2 rounded-full border border-line px-6 py-3 text-sm font-medium text-fg-soft transition-colors hover:text-fg"
+        >
+          <GithubIcon className="h-4 w-4" /> {dict.openSourceSection.cta}
+        </a>
       </Section>
 
       {/* ---------- Download CTA ---------- */}

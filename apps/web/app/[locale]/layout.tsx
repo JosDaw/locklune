@@ -1,6 +1,7 @@
 import { GithubIcon } from '@/components/icons';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { Logo, MoonMark } from '@/components/logo';
+import { NavLinks } from '@/components/nav-links';
 import { locales } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { site } from '@/lib/site';
@@ -61,31 +62,24 @@ export default async function LocaleLayout({
   const base = `/${locale}`;
 
   const nav = [
-    { href: `${base}#privacy`, label: dict.nav.privacy },
-    { href: `${base}#tracking`, label: dict.nav.tracking },
-    { href: `${base}#security`, label: dict.nav.security },
+    { href: `${base}#privacy`, label: dict.nav.privacy, sectionId: 'privacy' },
+    { href: `${base}#tracking`, label: dict.nav.tracking, sectionId: 'tracking' },
+    { href: `${base}#security`, label: dict.nav.security, sectionId: 'security' },
+    { href: `${base}#open-source`, label: dict.nav.openSource, sectionId: 'open-source' },
     { href: `${base}/support`, label: dict.nav.support },
   ];
 
   return (
     <html lang={locale} className={`${inter.variable} ${manrope.variable}`}>
       <body className="min-h-screen bg-night font-sans text-fg antialiased">
-        <header className="sticky top-0 z-50 border-b border-line/70">
+        <header className="sticky top-0 z-50">
           <div className="glass">
             <nav className="mx-auto flex max-w-container items-center justify-between px-6 py-3.5">
               <Link href={base} aria-label={dict.nav.home}>
                 <Logo />
               </Link>
               <div className="hidden items-center gap-8 md:flex">
-                {nav.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="text-sm text-fg-soft transition-colors hover:text-fg"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
+                <NavLinks items={nav} base={base} />
               </div>
               <div className="flex items-center gap-3">
                 <LanguageSwitcher locale={locale} label={dict.nav.language} />
@@ -151,7 +145,7 @@ export default async function LocaleLayout({
               </div>
             </div>
             <div className="mt-12 border-t border-line pt-6 text-xs text-fg-muted">
-              <p className="text-center">{dict.footer.disclaimer}</p>
+              <p className="mx-auto max-w-2xl text-center">{dict.footer.disclaimer}</p>
               <div className="mt-4 flex items-center justify-between">
                 <p>
                   © {new Date().getFullYear()} {site.name}

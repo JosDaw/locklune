@@ -16,6 +16,7 @@ export const en = {
     privacy: 'Privacy',
     tracking: 'Tracking',
     security: 'Security',
+    openSource: 'Open Source',
     support: 'Support',
     download: 'Download',
     home: 'Locklune home',
@@ -38,9 +39,9 @@ export const en = {
   },
   hero: {
     badge: 'Device-only · encrypted · no tracking',
-    tagline: "Finally, a period tracker that's actually private.",
+    tagline: 'A 100% private period tracker.',
     sub1: 'Your cycle data never leaves your device.',
-    sub2: 'Protected with your PIN. No cloud. No account. No digital record.',
+    sub2: 'All data is encrypted on your device with your own PIN and cannot be shared or leaked by Locklune.',
     downloadFree: 'Download Free',
     learnPrivacy: 'Learn how your privacy is protected',
     availability: 'Now on Android and iOS.',
@@ -75,7 +76,7 @@ export const en = {
     fertileWindow: 'Fertile window',
     fertileDates: 'Jul 9–14',
     moodTitle: 'Mood & symptoms',
-    tags: ['cramps', 'calm', 'tired', 'focused'],
+    tags: ['cramps', 'headache', 'fatigue', 'bloating'],
   },
   whySection: {
     eyebrow: 'Why Locklune',
@@ -109,7 +110,7 @@ export const en = {
     items: [
       {
         title: 'End-to-end local encryption',
-        body: 'Your data lives in an AES-256 encrypted database (SQLCipher), unlocked only by your PIN.',
+        body: 'Your data lives in your own personal AES-256 encrypted database (SQLCipher) on your device only, unlocked only by your PIN.',
       },
       {
         title: 'PIN lock',
@@ -132,6 +133,12 @@ export const en = {
         body: 'After 5 incorrect PIN attempts, everything on the device is wiped, so a lost or stolen phone reveals nothing.',
       },
     ],
+  },
+  openSourceSection: {
+    eyebrow: 'Open source',
+    title: 'Review the code yourself',
+    body: "If you're technical, feel free to browse the source and confirm for yourself that Locklune doesn't collect or share any data.",
+    cta: 'View on GitHub',
   },
   download: {
     title: 'Your cycle. Locked to your device.',

@@ -13,6 +13,7 @@ const ko: Dictionary = {
     privacy: '개인정보',
     tracking: '기록',
     security: '보안',
+    openSource: '오픈소스',
     support: '지원',
     download: '다운로드',
     home: 'Locklune 홈',
@@ -71,7 +72,7 @@ const ko: Dictionary = {
     fertileWindow: '가임기',
     fertileDates: '7월 9–14일',
     moodTitle: '기분 & 증상',
-    tags: ['생리통', '차분함', '피곤함', '집중됨'],
+    tags: ['생리통', '두통', '피로', '복부 팽만'],
   },
   whySection: {
     eyebrow: '왜 Locklune인가',
@@ -117,6 +118,12 @@ const ko: Dictionary = {
         body: 'PIN을 5회 잘못 입력하면 기기의 모든 것이 지워져, 분실하거나 도난당한 휴대폰이 아무것도 드러내지 않습니다.',
       },
     ],
+  },
+  openSourceSection: {
+    eyebrow: '오픈소스',
+    title: '직접 코드를 확인해보세요',
+    body: '기술에 익숙하다면 소스 코드를 직접 살펴보고 Locklune이 어떠한 데이터도 수집하거나 공유하지 않는다는 것을 확인해보세요.',
+    cta: 'GitHub에서 보기',
   },
   download: {
     title: '당신의 주기. 당신의 기기에 잠금.',

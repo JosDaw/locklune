@@ -13,6 +13,7 @@ const es: Dictionary = {
     privacy: 'Privacidad',
     tracking: 'Seguimiento',
     security: 'Seguridad',
+    openSource: 'Código abierto',
     support: 'Soporte',
     download: 'Descargar',
     home: 'Inicio de Locklune',
@@ -72,7 +73,7 @@ const es: Dictionary = {
     fertileWindow: 'Ventana fértil',
     fertileDates: '9–14 jul',
     moodTitle: 'Ánimo y síntomas',
-    tags: ['cólicos', 'tranquila', 'cansada', 'concentrada'],
+    tags: ['cólicos', 'dolor de cabeza', 'fatiga', 'hinchazón'],
   },
   whySection: {
     eyebrow: 'Por qué Locklune',
@@ -133,6 +134,12 @@ const es: Dictionary = {
         body: 'Tras 5 intentos de PIN incorrectos, todo en el dispositivo se borra, así un teléfono perdido o robado no revela nada.',
       },
     ],
+  },
+  openSourceSection: {
+    eyebrow: 'Código abierto',
+    title: 'Revisa el código tú mismo',
+    body: 'Si tienes conocimientos técnicos, explora el código fuente y comprueba por ti mismo que Locklune no recopila ni comparte ningún dato.',
+    cta: 'Ver en GitHub',
   },
   download: {
     title: 'Tu ciclo. Bloqueado en tu dispositivo.',
