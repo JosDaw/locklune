@@ -125,9 +125,7 @@ describe('predict', () => {
     // time this is checked).
     expect(prediction.upcoming[0]!.periodStart).toBeGreaterThan(1010);
     expect(prediction.upcoming[0]!.ovulationDay).not.toBe(1010);
-    expect(prediction.upcoming[0]!.ovulationDay).toBe(
-      prediction.upcoming[0]!.periodStart - 14,
-    );
+    expect(prediction.upcoming[0]!.ovulationDay).toBe(prediction.upcoming[0]!.periodStart - 14);
   });
 
   it('never predicts ovulation after its own period has started, even from fully confirmed steady-state data', () => {
