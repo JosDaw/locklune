@@ -119,8 +119,34 @@ describe('predict', () => {
       {},
       { confirmedOvulations: [1010], today: 1010 },
     );
-    expect(prediction.upcoming[0]!.periodStart).toBe(1000 + 28);
+    // periodStart itself must also be pushed out, not just ovulationDay - the
+    // naive default-cycle-length estimate (1028) would otherwise land before
+    // the period has even plausibly finished (it's already run 11 days by the
+    // time this is checked).
+    expect(prediction.upcoming[0]!.periodStart).toBeGreaterThan(1010);
     expect(prediction.upcoming[0]!.ovulationDay).not.toBe(1010);
+    expect(prediction.upcoming[0]!.ovulationDay).toBe(
+      prediction.upcoming[0]!.periodStart - 14,
+    );
+  });
+
+  it('never predicts ovulation after its own period has started, even from fully confirmed steady-state data', () => {
+    // Three confirmed, ended 21-day cycles with a 14-day period each - no open
+    // cycle, no mis-logged data, nothing abnormal. With the default 14-day
+    // luteal phase, the naive estimate alone would put ovulation (day 64)
+    // *after* the naive next period start (day 63) - a logical impossibility
+    // (ovulation cannot follow the period it's meant to precede). periodStart
+    // must be pushed out along with ovulationDay, not just ovulationDay alone.
+    const cycles: Cycle[] = [
+      { id: 1, startDay: 0, endDay: 13 },
+      { id: 2, startDay: 21, endDay: 34 },
+      { id: 3, startDay: 42, endDay: 55 },
+    ];
+    const prediction = predict(cycles, {}, { today: 42 });
+    const upcoming = prediction.upcoming[0]!;
+    expect(upcoming.ovulationDay).toBeLessThan(upcoming.periodStart);
+    expect(upcoming.periodStart).toBeGreaterThan(55); // after the last confirmed period end
+    expect(upcoming.fertileWindow.start).toBeGreaterThan(55);
   });
 
   it('learns the luteal phase from a past confirmed ovulation', () => {
@@ -196,8 +222,26 @@ describe('predict', () => {
     ];
     const prediction = predict(cycles, {}, { today: 60 });
     const upcoming = prediction.upcoming[0]!;
-    expect(upcoming.fertileWindow.start).toBeGreaterThan(64); // past the 5-day bleed (60-64)
-    expect(upcoming.ovulationDay).toBeGreaterThan(64);
+    // Past the 5-day bleed (60-64) *and* past a few dry follicular days -
+    // not just the very next day, which would still look like a bug.
+    expect(upcoming.fertileWindow.start).toBe(68);
+    expect(upcoming.ovulationDay).toBe(73);
+  });
+
+  it('never starts the fertile window the day immediately after a period ends', () => {
+    // A 16-day cycle is short enough that the naive estimate would fall during
+    // or right at the edge of the bleed; the fix must leave a real gap, not
+    // just clear the bleed by one day.
+    const cycles: Cycle[] = [
+      { id: 1, startDay: 0, endDay: 4 },
+      { id: 2, startDay: 16, endDay: 20 },
+      { id: 3, startDay: 32, endDay: 36 },
+      { id: 4, startDay: 48, endDay: 52 },
+    ];
+    const prediction = predict(cycles, {}, { today: 48 });
+    const upcoming = prediction.upcoming[0]!;
+    const daysAfterPeriodEnd = upcoming.fertileWindow.start - 52;
+    expect(daysAfterPeriodEnd).toBeGreaterThan(1);
   });
 
   it('pushes the estimate further out as a new flow log shows the period running longer than average', () => {

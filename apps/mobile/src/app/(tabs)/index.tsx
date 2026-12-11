@@ -439,7 +439,13 @@ export default function Today() {
       {!pregnant && cycles.length >= 3 && <CycleChartCard cycles={cycles} />}
 
       {/* Insight */}
-      <InsightCard cycles={cycles} prediction={prediction} settings={settings} today={today} />
+      <InsightCard
+        cycles={cycles}
+        prediction={prediction}
+        settings={settings}
+        today={today}
+        onPeriod={onPeriod}
+      />
 
       {/* End-period action lives at the very bottom while a period is active. */}
       {onPeriod && <Button title={t('home.endPeriod')} variant="outline" onPress={onEnd} />}

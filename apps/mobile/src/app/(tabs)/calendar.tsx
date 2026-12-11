@@ -132,7 +132,10 @@ export default function Calendar() {
     const fertile = new Set<EpochDay>();
     const ovulation = new Set<EpochDay>();
     for (const upcoming of activePrediction.upcoming) {
-      for (let day = upcoming.periodStart; day <= upcoming.periodEnd; day++) predicted.add(day);
+      for (let day = upcoming.periodStart; day <= upcoming.periodEnd; day++)
+        // Same reasoning as fertile/ovulation below: a confirmed bleed day is a
+        // known fact and must never also render as a (lighter) predicted dot.
+        if (!period.has(day)) predicted.add(day);
       if (activePrediction.fertilityApplicable) {
         for (let day = upcoming.fertileWindow.start; day <= upcoming.fertileWindow.end; day++)
           // A recorded bleed day is a known fact; never also mark it fertile/ovulation

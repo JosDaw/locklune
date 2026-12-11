@@ -124,9 +124,14 @@ export const useDataStore = create<DataState>((set, get) => {
         // same period (real cycles are never < ~2 weeks apart), so move its start
         // rather than create a second, overlapping open period.
         const RECONCILE_DAYS = 15;
-        const ongoing = [...get().cycles].reverse().find((cycle) => cycle.endDay === null);
+        const sorted = [...get().cycles].sort((first, second) => first.startDay - second.startDay);
+        const ongoing = [...sorted].reverse().find((cycle) => cycle.endDay === null);
         if (ongoing && Math.abs(ongoing.startDay - day) < RECONCILE_DAYS) {
-          if (day !== ongoing.startDay) await db.moveCycleStart(ongoing.id, day);
+          // Never move the ongoing cycle's start on or before the previous cycle's -
+          // predict() assumes the latest-starting cycle is always the current one.
+          const previousStart = sorted[sorted.indexOf(ongoing) - 1]?.startDay;
+          const safeDay = previousStart != null ? Math.max(day, previousStart + 1) : day;
+          if (safeDay !== ongoing.startDay) await db.moveCycleStart(ongoing.id, safeDay);
         } else {
           // A genuinely new cycle begins. If the previous period was never given an
           // end, finalise it now so it stops counting as "ongoing" - otherwise it

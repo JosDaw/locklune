@@ -9,12 +9,15 @@ function computeInsight(
   prediction: Prediction,
   _settings: Settings,
   today: EpochDay,
+  onPeriod: boolean,
 ): string {
   if (cycles.length === 0) return 'Log your first period to begin tracking.';
   if (prediction.usingDefaults) return 'Accuracy increases as you log more cycles.';
 
   const next = prediction.upcoming[0];
-  if (next) {
+  // Period/fertile-window countdown messaging is meaningless while already on
+  // a period - the Today screen's own "ON PERIOD" card covers that instead.
+  if (next && !onPeriod) {
     const toPeriod = next.periodStart - today;
     if (toPeriod >= 0 && toPeriod <= 2) return 'Your period is expected very soon.';
     if (prediction.fertilityApplicable) {
@@ -48,13 +51,15 @@ export function InsightCard({
   prediction,
   settings,
   today,
+  onPeriod,
 }: {
   cycles: Cycle[];
   prediction: Prediction;
   settings: Settings;
   today: EpochDay;
+  onPeriod: boolean;
 }) {
-  const insight = computeInsight(cycles, prediction, settings, today);
+  const insight = computeInsight(cycles, prediction, settings, today, onPeriod);
   return (
     <View
       style={{

@@ -44,6 +44,14 @@ export const FERTILE_AFTER_OVULATION = 1;
 /** Spread (days) assumed when we don't yet have enough data to measure it. */
 const DEFAULT_VARIABILITY = 4;
 /**
+ * Minimum "dry" follicular days between bleeding ending and the fertile window
+ * starting. Without this, the clamp that keeps fertility off real bleed days
+ * (below) would allow the fertile window to start the very next day after a
+ * period ends, which reads as a bug even though it isn't technically an
+ * overlap - real follicular phases always leave at least a few dry days first.
+ */
+const MIN_DRY_DAYS_BEFORE_FERTILE = 3;
+/**
  * A period often opens with a day or two of spotting before real flow. Clinically
  * "day 1" is the first day of full flow, so for prediction we skip up to this many
  * leading spotting days and anchor the cycle on the first Light+ day instead.
@@ -260,13 +268,21 @@ export function predict(
         ovulationDay = currentOvulation;
         periodStart = currentOvulation + lutealPhase;
       } else {
-        periodStart = prevStart + cycleLen;
-        ovulationDay = addDays(periodStart, -lutealPhase);
         // Ovulation (and the fertile window leading up to it) is physiologically
-        // impossible until bleeding has ended - if the naive average-based estimate
-        // would land it on or before that day, push it out instead.
-        const earliestOvulation = prevPeriodEnd + FERTILE_BEFORE_OVULATION + 1;
-        if (ovulationDay < earliestOvulation) ovulationDay = earliestOvulation;
+        // impossible until bleeding has ended, and real cycles always leave a few
+        // dry follicular days after that before fertility begins.
+        const earliestOvulation =
+          prevPeriodEnd + MIN_DRY_DAYS_BEFORE_FERTILE + FERTILE_BEFORE_OVULATION + 1;
+        // periodStart must be derived from the SAME floor, not clamped
+        // independently - otherwise, when the real bleed (or a short average
+        // cycle relative to a longer period) pushes ovulation later than the
+        // naive periodStart, the two drift apart: the model can end up
+        // predicting ovulation *after* the period it's supposed to precede, or
+        // a next period that starts before the current one has even finished.
+        // Deriving periodStart from earliestOvulation + lutealPhase keeps
+        // "ovulation = periodStart − lutealPhase" true by construction.
+        periodStart = Math.max(prevStart + cycleLen, earliestOvulation + lutealPhase);
+        ovulationDay = periodStart - lutealPhase;
       }
       // Uncertainty grows with the square root of cycles projected ahead.
       const spread = Math.max(1, Math.round(variability * Math.sqrt(cycleIndex)));
