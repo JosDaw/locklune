@@ -116,13 +116,16 @@ export default function Calendar() {
     const period = new Set<EpochDay>();
     cycles.forEach((cycle, index) => {
       const isLast = index === cycles.length - 1;
-      // Confirmed bleed range. For a period left open (no end recorded), assume the
-      // average bleed length rather than painting red indefinitely: cap the active
-      // (last) cycle at today so future days aren't shown as confirmed, and cap an
-      // older open cycle before the next period so ranges never run together.
+      // Confirmed bleed range. The active (last) cycle, if left open (no end
+      // recorded), is still genuinely bleeding as of today - so it's shown as
+      // period through today, however long that's run - rather than capped at
+      // the average (which would leave real, ongoing bleed days unmarked). An
+      // older open cycle before a later one has no such "today" signal, so it
+      // falls back to the average, capped before the next period so ranges
+      // never run together.
       const nextStart = isLast ? Number.POSITIVE_INFINITY : cycles[index + 1]!.startDay;
       const end =
-        cycle.endDay ?? Math.min(cycle.startDay + avgBleed - 1, isLast ? today : nextStart - 1);
+        cycle.endDay ?? (isLast ? today : Math.min(cycle.startDay + avgBleed - 1, nextStart - 1));
       for (let day = cycle.startDay; day <= end; day++) period.add(day);
     });
     const predicted = new Set<EpochDay>();

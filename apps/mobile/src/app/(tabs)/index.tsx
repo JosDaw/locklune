@@ -385,8 +385,9 @@ export default function Today() {
               );
             })()}
 
-          {/* Outlook chips - hidden in trying mode since TryingCard already shows this */}
-          {next && fertility && !trying && (
+          {/* Outlook chips - hidden in trying mode since TryingCard already shows this,
+              and while on a period: you can't be fertile/ovulating while bleeding. */}
+          {next && fertility && !trying && !onPeriod && (
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <OutlookChip
                 icon="leaf-outline"
@@ -413,6 +414,7 @@ export default function Today() {
           currentPhase={currentPhase}
           avgLen={Math.round(prediction.averageCycleLength)}
           avgPeriodLen={Math.round(prediction.averagePeriodLength)}
+          lutealPhaseDays={prediction.lutealPhaseDays}
         />
       )}
 

@@ -1,4 +1,4 @@
-import { addDays } from './dates.js';
+import { addDays, todayEpochDay } from './dates.js';
 import {
   CYCLE_MODE,
   DEFAULT_SETTINGS,
@@ -39,8 +39,8 @@ const MAX_HISTORY = 12;
 /** Recency half-life in cycles (older cycles count for exponentially less). */
 const RECENCY_HALF_LIFE = 6;
 /** Fertile window relative to ovulation: sperm survival and egg viability. */
-const FERTILE_BEFORE_OVULATION = 5;
-const FERTILE_AFTER_OVULATION = 1;
+export const FERTILE_BEFORE_OVULATION = 5;
+export const FERTILE_AFTER_OVULATION = 1;
 /** Spread (days) assumed when we don't yet have enough data to measure it. */
 const DEFAULT_VARIABILITY = 4;
 /**
@@ -159,6 +159,8 @@ export function predict(
     count?: number;
     confirmedOvulations?: EpochDay[];
     flowByDay?: ReadonlyMap<EpochDay, Flow>;
+    /** Defaults to the real current day; only overridden by tests. */
+    today?: EpochDay;
   } = {},
 ): Prediction {
   const cfg: Settings = { ...DEFAULT_SETTINGS, ...settings };
@@ -198,11 +200,19 @@ export function predict(
   // but ovulation is physiologically impossible during menstruation. Drop any that
   // fall on a recorded bleed day (a mis-log) so they can't anchor the prediction
   // onto a period day and report "fertile/ovulating" while the user is bleeding.
+  const today = options.today ?? todayEpochDay();
   const bleedPeriodLen = Math.max(1, Math.round(averagePeriodLength));
   const onBleedDay = (day: EpochDay): boolean =>
     sorted.some((cycle, index) => {
+      const isLast = index === sorted.length - 1;
       const nextStart = sorted[index + 1]?.startDay ?? Number.POSITIVE_INFINITY;
-      const end = cycle.endDay ?? Math.min(nextStart - 1, cycle.startDay + bleedPeriodLen - 1);
+      // The still-open current cycle is a known-ongoing bleed through today,
+      // however long that's run - not just through the average length.
+      const end =
+        cycle.endDay ??
+        (isLast
+          ? Math.max(today, cycle.startDay + bleedPeriodLen - 1)
+          : Math.min(nextStart - 1, cycle.startDay + bleedPeriodLen - 1));
       return day >= cycle.startDay && day <= end;
     });
   const ovulations = [...(options.confirmedOvulations ?? [])]
@@ -231,6 +241,18 @@ export function predict(
     // anchors the very next period at ovulation + luteal phase.
     const currentOvulation = ovulations.filter((ovulation) => ovulation >= anchor).slice(-1)[0];
     let prevStart = anchor;
+    // End of the bleed `prevStart` belongs to - ovulation/fertility can never be
+    // estimated to fall on or before this day. For the cycle in progress, an open
+    // (un-ended) period is still actively bleeding as of today even if that has
+    // already run past the learned average, so the real elapsed length - not the
+    // average - sets the floor: new flow logs push the earliest-possible ovulation
+    // estimate out instead of leaving a stale, now-wrong date on screen.
+    const lastCycle = sorted[sorted.length - 1];
+    const anchorBleedLen =
+      lastCycle && lastCycle.startDay === anchor && lastCycle.endDay === null && today >= anchor
+        ? Math.max(periodLen, today - anchor + 1)
+        : periodLen;
+    let prevPeriodEnd = prevStart + anchorBleedLen - 1;
     for (let cycleIndex = 1; cycleIndex <= count; cycleIndex++) {
       let periodStart: EpochDay;
       let ovulationDay: EpochDay;
@@ -240,6 +262,11 @@ export function predict(
       } else {
         periodStart = prevStart + cycleLen;
         ovulationDay = addDays(periodStart, -lutealPhase);
+        // Ovulation (and the fertile window leading up to it) is physiologically
+        // impossible until bleeding has ended - if the naive average-based estimate
+        // would land it on or before that day, push it out instead.
+        const earliestOvulation = prevPeriodEnd + FERTILE_BEFORE_OVULATION + 1;
+        if (ovulationDay < earliestOvulation) ovulationDay = earliestOvulation;
       }
       // Uncertainty grows with the square root of cycles projected ahead.
       const spread = Math.max(1, Math.round(variability * Math.sqrt(cycleIndex)));
@@ -254,6 +281,7 @@ export function predict(
         },
       });
       prevStart = periodStart;
+      prevPeriodEnd = periodStart + periodLen - 1;
     }
   }
 
@@ -267,5 +295,6 @@ export function predict(
     upcoming,
     mode,
     fertilityApplicable,
+    lutealPhaseDays: lutealPhase,
   };
 }

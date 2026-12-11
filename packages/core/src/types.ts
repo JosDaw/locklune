@@ -202,6 +202,9 @@ export interface Prediction {
   mode: CycleMode;
   /** Whether ovulation / fertile-window estimates are meaningful in this mode. */
   fertilityApplicable: boolean;
+  /** Effective luteal-phase length used for the estimates above (the user's
+   * configured value, refined by any confirmed ovulations on record). */
+  lutealPhaseDays: number;
 }
 
 /** Pregnancy progress derived from a due date. */

@@ -109,6 +109,20 @@ describe('predict', () => {
     expect(prediction.upcoming[0]!.ovulationDay).toBe(1028 - 14);
   });
 
+  it('ignores a confirmed ovulation logged during a still-open period running past average', () => {
+    // The period opened on day 1000 and was never ended; by day 1010 it has
+    // already run well past the 5-day average, but it's still genuinely
+    // ongoing - a "confirmed ovulation" on that day is a mis-log and must not
+    // anchor the prediction.
+    const prediction = predict(
+      [{ id: 1, startDay: 1000, endDay: null }],
+      {},
+      { confirmedOvulations: [1010], today: 1010 },
+    );
+    expect(prediction.upcoming[0]!.periodStart).toBe(1000 + 28);
+    expect(prediction.upcoming[0]!.ovulationDay).not.toBe(1010);
+  });
+
   it('learns the luteal phase from a past confirmed ovulation', () => {
     const cycles: Cycle[] = [
       { id: 1, startDay: 0, endDay: 4 },
@@ -168,6 +182,37 @@ describe('predict', () => {
     expect(withFlow.averageCycleLength).toBe(31);
     // Projection anchors on the shifted start (1031), not the recorded 1030.
     expect(withFlow.upcoming[0]!.periodStart).toBe(1031 + 31);
+  });
+
+  it('keeps ovulation and the fertile window strictly after the bleed ends, even on short cycles', () => {
+    // 20-day cycles with a 5-day bleed: the naive estimate (start + 20 - 14 luteal
+    // = day 6) would land ovulation, and its fertile window (day 1-7), on top of
+    // the still-open current period.
+    const cycles: Cycle[] = [
+      { id: 1, startDay: 0, endDay: 4 },
+      { id: 2, startDay: 20, endDay: 24 },
+      { id: 3, startDay: 40, endDay: 44 },
+      { id: 4, startDay: 60, endDay: null }, // just started, still bleeding
+    ];
+    const prediction = predict(cycles, {}, { today: 60 });
+    const upcoming = prediction.upcoming[0]!;
+    expect(upcoming.fertileWindow.start).toBeGreaterThan(64); // past the 5-day bleed (60-64)
+    expect(upcoming.ovulationDay).toBeGreaterThan(64);
+  });
+
+  it('pushes the estimate further out as a new flow log shows the period running longer than average', () => {
+    const cycles: Cycle[] = [
+      { id: 1, startDay: 0, endDay: 4 },
+      { id: 2, startDay: 20, endDay: 24 },
+      { id: 3, startDay: 40, endDay: 44 },
+      { id: 4, startDay: 60, endDay: null }, // still open - no end logged yet
+    ];
+    const onDay1 = predict(cycles, {}, { today: 60 });
+    // By day 9 the bleed has already run well past the 5-day average, which is
+    // itself new information: ovulation cannot have happened while still bleeding.
+    const onDay9 = predict(cycles, {}, { today: 68 });
+    expect(onDay9.upcoming[0]!.ovulationDay).toBeGreaterThan(onDay1.upcoming[0]!.ovulationDay);
+    expect(onDay9.upcoming[0]!.fertileWindow.start).toBeGreaterThan(68);
   });
 
   it('does not shift a period that already opens with real flow', () => {

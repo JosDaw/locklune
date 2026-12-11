@@ -38,12 +38,14 @@ export function StatsRow({
   currentPhase,
   avgLen,
   avgPeriodLen,
+  lutealPhaseDays,
 }: {
   logs: DayLog[];
   cycles: Cycle[];
   currentPhase: PhaseInfo | null;
   avgLen: number;
   avgPeriodLen: number;
+  lutealPhaseDays: number;
 }) {
   useLocale();
   const { topMood, topSymptoms } = computeStats(logs);
@@ -53,7 +55,7 @@ export function StatsRow({
     if (!currentPhase || cycles.length === 0) return [];
     const symCounts: Record<string, number> = {};
     logs.forEach((log) => {
-      const phase = phaseForLog(log.day, cycles, avgLen, avgPeriodLen);
+      const phase = phaseForLog(log.day, cycles, avgLen, avgPeriodLen, lutealPhaseDays);
       if (phase === currentPhase.id) {
         log.symptoms.forEach((symptom) => {
           symCounts[symptom] = (symCounts[symptom] ?? 0) + 1;
@@ -64,7 +66,7 @@ export function StatsRow({
       .sort((first, second) => second[1] - first[1])
       .slice(0, 3)
       .map(([symptom]) => symptom);
-  }, [logs, cycles, currentPhase, avgLen, avgPeriodLen]);
+  }, [logs, cycles, currentPhase, avgLen, avgPeriodLen, lutealPhaseDays]);
 
   const shownSymptoms = phaseSymptoms.length > 0 && currentPhase ? phaseSymptoms : topSymptoms;
 

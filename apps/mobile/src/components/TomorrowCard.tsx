@@ -156,11 +156,18 @@ function TomorrowCardBody({
   tomorrowCycleDay,
 }: TomorrowCardProps & { last: Cycle; tomorrowCycleDay: number }) {
   useLocale();
-  // Is tomorrow still within an ongoing period?
+  // Is tomorrow still within an ongoing period? The average-based estimate is
+  // only trustworthy while today hasn't already reached it - once an open
+  // (un-ended) period has run past the average, trust that it's still going
+  // instead of letting a stale average say it's already over.
+  const today = tomorrow - 1;
+  const avgPeriodEstimateEnd = last.startDay + Math.max(1, Math.round(avgPeriodLen)) - 1;
+  const periodAlreadyOverdue = last.endDay === null && today > avgPeriodEstimateEnd;
   const ongoingPeriodEnd =
-    last.endDay === null ? last.startDay + Math.max(1, Math.round(avgPeriodLen)) - 1 : null;
+    last.endDay === null ? Math.max(avgPeriodEstimateEnd, periodAlreadyOverdue ? tomorrow : 0) : null;
   const ongoingPeriodTomorrow = ongoingPeriodEnd !== null && tomorrow <= ongoingPeriodEnd;
-  const isLastOngoingDay = ongoingPeriodEnd !== null && tomorrow === ongoingPeriodEnd;
+  const isLastOngoingDay =
+    !periodAlreadyOverdue && ongoingPeriodEnd !== null && tomorrow === ongoingPeriodEnd;
 
   // Is tomorrow a predicted future period?
   const predictedUpcoming = prediction.upcoming.find(
@@ -215,7 +222,10 @@ function TomorrowCardBody({
     if (!tomorrowPhase) return [];
     const counts: Record<string, number> = {};
     recentLogs.forEach((log) => {
-      if (phaseForLog(log.day, cycles, avgLen, avgPeriodLen) === tomorrowPhase.id) {
+      if (
+        phaseForLog(log.day, cycles, avgLen, avgPeriodLen, prediction.lutealPhaseDays) ===
+        tomorrowPhase.id
+      ) {
         log.symptoms.forEach((symptom) => {
           counts[symptom] = (counts[symptom] ?? 0) + 1;
         });
@@ -225,7 +235,7 @@ function TomorrowCardBody({
       .sort((first, second) => second[1] - first[1])
       .slice(0, 3)
       .map(([symptom]) => symptom);
-  }, [recentLogs, cycles, tomorrowPhase, avgLen, avgPeriodLen]);
+  }, [recentLogs, cycles, tomorrowPhase, avgLen, avgPeriodLen, prediction.lutealPhaseDays]);
 
   let statusIcon: keyof typeof Ionicons.glyphMap = 'ellipse-outline';
   let statusColor: string = colors.textMuted;
